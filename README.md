@@ -67,7 +67,7 @@ Conectado directo a PostgreSQL (modo Importar) sobre las 3 vistas + `proveedores
 ### Página 1 — Operación y Alertas
 KPIs principales (SKUs totales, en quiebre, a reponer, valor inmovilizado e inversión sugerida), tabla priorizada de reposición y filtros por categoría, proveedor y clase ABC.
 <img src="img/dashboard_pag1.png" alt="Página 1 - Operación y Alertas" width="100%">
-
+> *Nota:* los saldos de stock negativos en la tabla representan demanda insatisfecha (quiebres acumulados / *backlog*) en los movimientos simulados, y se toman en cuenta para calcular la cantidad sugerida a reponer.
 
 ### Página 2 — Clasificación ABC y Cobertura
 Gráfico de Pareto (consumo valorizado y `% acumulado`), días de cobertura por SKU y gráfico de dispersión para detectar sobrestock vs. riesgo de quiebre.
