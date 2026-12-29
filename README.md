@@ -53,7 +53,7 @@ stock-operaciones-sql-n8n-powerbi/
 
 ## 2. Automatización en n8n
 <img src="img/n8n_flujo_alertas.png" alt="Flujo de alertas en n8n" width="100%">
-Disparador diario (**08:00 AM**) → consulta `v_sugerencia_compra` ordenada por urgencia (`Quiebre` + Clase `A` primero) → agrupa todo en un solo mensaje accionable por Telegram mediante el bot **`Cajita`**.
+Disparador diario (08:00 AM) → consulta `v_sugerencia_compra` ordenada por urgencia (`Quiebre` + Clase `A` primero) → agrupa todo en un solo mensaje accionable por Telegram mediante el bot `Cajita`.
 
 
 
