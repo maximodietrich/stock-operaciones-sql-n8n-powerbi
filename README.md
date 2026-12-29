@@ -52,13 +52,13 @@ stock-operaciones-sql-n8n-powerbi/
 3. **`v_sugerencia_compra`**: cruza las dos vistas anteriores con `ordenes_compra` en estado `PENDIENTE` para listar solo qué pedir hoy **sin duplicar mercadería en camino**.
 
 ## 2. Automatización en n8n
-
+[img/n8n_flujo_alertas.png]
 Disparador diario (**08:00 AM**) → consulta `v_sugerencia_compra` ordenada por urgencia (`Quiebre` + Clase `A` primero) → agrupa todo en un solo mensaje accionable por Telegram mediante el bot **`Cajita`**.
 
 
 
 ### Alerta en Telegram
-
+[img/telegram_cajita.png]
 
 ## 3. Tablero en Power BI
 
@@ -66,13 +66,12 @@ Conectado directo a PostgreSQL (modo Importar) sobre las 3 vistas + `proveedores
 
 ### Página 1 — Operación y Alertas
 KPIs principales (SKUs totales, en quiebre, a reponer, valor inmovilizado e inversión sugerida), tabla priorizada de reposición y filtros por categoría, proveedor y clase ABC.
-
+[img/dashboard_pag1.png]
 
 
 ### Página 2 — Clasificación ABC y Cobertura
 Gráfico de Pareto (consumo valorizado y `% acumulado`), días de cobertura por SKU y gráfico de dispersión para detectar sobrestock vs. riesgo de quiebre.
-
-
+[img/dashboard_pag2.png]
 
 ## Cómo reproducir el proyecto
 
