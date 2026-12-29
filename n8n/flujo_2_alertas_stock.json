@@ -1,0 +1,177 @@
+{
+  "name": "Stock Operaciones - 2. Alertas Reposición",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * *"
+            }
+          ]
+        }
+      },
+      "id": "7fa1a67e-0696-44d4-861d-756c3eac7cec",
+      "name": "Diario 08:00 AM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT\n    sku,\n    producto,\n    clase_abc,\n    estado_stock,\n    stock_actual,\n    cantidad_en_camino,\n    cantidad_a_pedir,\n    inversion_estimada,\n    proveedor,\n    lead_time_dias,\n    dias_cobertura\nFROM v_sugerencia_compra\nORDER BY\n    CASE WHEN estado_stock = 'Quiebre' THEN 1 ELSE 2 END,\n    clase_abc ASC,\n    CASE WHEN dias_cobertura IS NULL THEN 0 ELSE 1 END,\n    dias_cobertura ASC;",
+        "options": {}
+      },
+      "id": "b82ddea9-89d1-41a8-9c89-ebca04606293",
+      "name": "Consultar v_sugerencia_compra",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        240,
+        48
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "rMg8uinYQEz4VYiH",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-hay-skus",
+              "leftValue": "={{ $json.sku }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "cdc36acc-dc0b-4490-81c5-0d812474c827",
+      "name": "Hay SKUs para Reponer",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all().map(i => i.json);\nconst quiebres = rows.filter(r => r.estado_stock === 'Quiebre').length;\nconst reponer = rows.filter(r => r.estado_stock === 'Reponer').length;\nconst inversion = rows.reduce((acc, r) => acc + Number(r.inversion_estimada || 0), 0);\n\nlet msg = `🚨 *Alerta de Reposición de Stock*\\n`;\nmsg += `Quiebre: ${quiebres} | Reponer: ${reponer}\\n`;\nmsg += `Inversión estimada: $${inversion.toLocaleString('es-AR')}\\n\\n`;\n\nfor (const r of rows) {\n  const tag = r.estado_stock === 'Quiebre' ? '🔴' : '🟡';\n  msg += `${tag} *${r.sku}* [Clase ${r.clase_abc}] — ${r.producto}\\n`;\n  msg += `   Stock: ${r.stock_actual} | En camino: ${r.cantidad_en_camino} | *Pedir: ${r.cantidad_a_pedir}*\\n`;\n  msg += `   Proveedor: ${r.proveedor} (${r.lead_time_dias}d)\\n\\n`;\n}\n\nreturn [{ json: { mensaje: msg, total_skus: rows.length } }];"
+      },
+      "id": "c02d7a56-0259-42f5-b569-0048eedcd7f8",
+      "name": "Armar Resumen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        736,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "chat_id",
+        "text": "={{ $json.mensaje }}",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "id": "cb472887-ed7f-414a-ad6e-3e0e0acbe3bf",
+      "name": "Enviar Alerta Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        976,
+        32
+      ],
+      "webhookId": "6e2eef00-099b-49e0-be9e-b9017b044322",
+      "credentials": {
+        "telegramApi": {
+          "id": "KJGnAt3LCzDk1qIn",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Diario 08:00 AM": {
+      "main": [
+        [
+          {
+            "node": "Consultar v_sugerencia_compra",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar v_sugerencia_compra": {
+      "main": [
+        [
+          {
+            "node": "Hay SKUs para Reponer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hay SKUs para Reponer": {
+      "main": [
+        [
+          {
+            "node": "Armar Resumen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar Resumen": {
+      "main": [
+        [
+          {
+            "node": "Enviar Alerta Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "955d744b-ebcd-40a2-9073-5fe8a86e1606",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1c01ec22517cb3d2920e37ffd9990d7b6c04f532c53a64c790aae9eb028caccc"
+  },
+  "nodeGroups": [],
+  "id": "UTSsiFeO0m3N0lpv",
+  "tags": []
+}
